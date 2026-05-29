@@ -1,0 +1,339 @@
+Create a new desktop app called DraftStreak.
+
+DraftStreak is a local-only personal writing progress tracker for writers. It should help me track writing projects, log daily writing progress, view writing streaks, and see a calendar of the days I wrote.
+
+Build this as an Electron desktop app with:
+
+* Electron
+* React
+* Vite
+* Local JSON file storage
+* electron-builder for packaging
+
+Important constraints:
+
+* No login system.
+* No user accounts.
+* No Firebase.
+* No cloud database.
+* No internet connection required.
+* The app should run locally on my computer.
+* The finished app should be packageable as a normal desktop app.
+* On macOS, I should eventually be able to open it like a regular .app from Applications or the desktop.
+
+Development commands:
+
+* npm install
+* npm run dev
+* npm run dist
+
+Core concept:
+I want to create writing projects like novels, screenplays, audio dramas, game scripts, poetry collections, essays, short stories, etc. Then I want to log how much I wrote each day. The app should turn those logs into progress bars, stats, streaks, and a writing calendar that encourages me to keep going.
+
+Data storage:
+Store all data locally using JSON files in Electron’s app data directory.
+
+Use these files:
+
+* projects.json
+* writingLogs.json
+* settings.json if needed
+
+Do not let the React frontend directly access Node’s fs module.
+
+Use Electron IPC safely:
+
+* main process handles file reading/writing
+* preload script exposes safe methods with contextBridge
+* renderer calls methods through window.draftstreakAPI
+
+Expose methods such as:
+
+* getProjects()
+* createProject(project)
+* updateProject(projectId, updates)
+* deleteProject(projectId)
+* getLogs()
+* createLog(log)
+* updateLog(logId, updates)
+* deleteLog(logId)
+* exportBackup()
+* importBackup()
+
+Suggested project structure:
+
+project-root/
+electron/
+main.js
+preload.js
+storage.js
+menu.js
+src/
+components/
+Navbar.jsx
+ProjectCard.jsx
+ProjectForm.jsx
+LogForm.jsx
+CalendarView.jsx
+ProgressBar.jsx
+StatsCard.jsx
+EncouragementMessage.jsx
+pages/
+Dashboard.jsx
+ProjectDetail.jsx
+CalendarPage.jsx
+LogPage.jsx
+StatsPage.jsx
+SettingsPage.jsx
+services/
+draftstreakAPI.js
+utils/
+dateHelpers.js
+streakCalculations.js
+progressCalculations.js
+statsCalculations.js
+styles/
+global.css
+App.jsx
+main.jsx
+package.json
+vite.config.js
+README.md
+
+Pages/routes:
+Use React Router with:
+
+* /dashboard
+* /projects/:projectId
+* /calendar
+* /log
+* /stats
+* /settings
+
+Redirect / to /dashboard.
+
+Main features:
+
+1. Dashboard
+   The dashboard should show:
+
+* current writing streak
+* best writing streak
+* writing days this week
+* writing days this month
+* total writing time
+* encouragement message
+* list of active writing projects
+
+Each project card should show:
+
+* title
+* project type
+* goal type
+* target amount
+* current progress
+* percentage complete
+* deadline
+* status
+* recent activity summary
+
+Project card buttons:
+
+* view details
+* log progress
+* edit project
+* delete project
+
+2. Project creation/editing
+   I should be able to create and edit writing projects.
+
+Project fields:
+
+* title
+* description
+* project type: novel, screenplay, poetry, short story, audio drama, game script, essay, other
+* goal type: words, pages, scenes, chapters, hours, flexible
+* target amount
+* deadline
+* status: planning, drafting, revising, complete, submitted, published
+* motivational note
+* createdAt
+* updatedAt
+
+Validation:
+
+* title is required
+* target amount must be positive unless goal type is flexible
+
+3. Writing logs
+   I should be able to log writing progress for any project.
+
+Writing log fields:
+
+* projectId
+* date
+* amount
+* unit
+* timeSpentMinutes
+* note
+* mood
+* createdAt
+* updatedAt
+
+I should be able to:
+
+* create logs
+* edit logs
+* delete logs
+* view logs by date
+* view logs by project
+
+4. Calendar view
+   Create a monthly calendar.
+
+Each day should visually indicate whether I wrote that day.
+Days with more progress should appear more visually emphasized, like a subtle heatmap.
+
+Clicking a day should show:
+
+* projects worked on that day
+* total amount written that day
+* total time spent that day
+* notes from that day
+
+Calendar controls:
+
+* previous month
+* next month
+* jump to current month
+* filter by project
+
+5. Project detail page
+   Each project detail page should show:
+
+* project title
+* description
+* status
+* deadline
+* motivational note
+* progress bar
+* total completed
+* remaining amount
+* percentage complete
+* estimated progress toward deadline
+* milestones at 25%, 50%, 75%, and 100%
+* all logs for that project
+* button to log new progress for that project
+
+6. Streak and consistency tracking
+   Calculate:
+
+* current writing streak
+* best writing streak
+* writing days this week
+* writing days this month
+* total writing days
+* total amount written
+* total time spent writing
+
+A streak counts consecutive days where any writing progress was logged.
+
+Make the streak calculation clear and commented.
+
+7. Stats page
+   Show:
+
+* total projects
+* active projects
+* completed projects
+* total writing sessions
+* total amount written
+* total writing time
+* best writing day
+* most active project
+* current streak
+* best streak
+
+8. Encouragement messages
+   Add small messages based on progress, such as:
+
+* “You wrote today. That counts.”
+* “You’re building momentum.”
+* “Three writing days this week already.”
+* “You’re halfway through this project.”
+* “A small session is still progress.”
+* “Comeback streak started.”
+* “Your draft is closer than it was yesterday.”
+
+9. Desktop app features
+   Add an app menu with:
+
+* File > New Project
+* File > New Writing Log
+* File > Export Backup
+* File > Import Backup
+* File > Quit
+
+Optional keyboard shortcuts:
+
+* Cmd/Ctrl+N for new project
+* Cmd/Ctrl+L for new writing log
+
+10. Backup/import
+    Create a way to export all app data as a JSON backup file.
+
+The backup should include:
+
+* projects
+* writingLogs
+* settings if used
+
+Create a way to import a backup JSON file.
+
+Ask for confirmation before overwriting existing data.
+
+11. Design style
+    Use a cozy, creative, writer-focused design.
+
+The app should feel:
+
+* personal
+* encouraging
+* calm
+* warm
+* non-corporate
+
+Use:
+
+* warm neutral colors
+* soft cards
+* rounded corners
+* readable typography
+* subtle shadows
+* calendar heatmap styling
+* simple navigation sidebar or top nav
+* responsive layout for different desktop window sizes
+
+12. README
+    Include a README with:
+
+* what DraftStreak is
+* how to install dependencies
+* how to run in development
+* how to package the app
+* where local data is stored
+* how backup/import works
+* known limitations
+* future improvement ideas
+
+13. Code quality
+    Make the code beginner-friendly.
+    Add comments for:
+
+* Electron IPC
+* local JSON storage
+* streak calculations
+* calendar rendering
+* backup/import logic
+
+Please generate the full starter codebase for this new Electron + React + Vite desktop app. Make sure it is not a web-only app and does not include authentication, Firebase, or a backend server.
